@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>会思考的数学 · 现代化沉浸学习阅读器</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+
+  <!-- KaTeX for High Performance Math Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Marked for Markdown Parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.1/marked.min.js"></script>
+
+  <!-- GeoGebra Web API (Official Engine) -->
+  <script src="https://www.geogebra.org/apps/deployggb.js"></script>
+
+  <!-- D3.js & Markmap for High-End Interactive Mindmaps -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/markmap-view@0.17.0"></script>
+
+  <!-- Pre-packaged Chapters Data -->
+  <script src="reader_data.js"></script>
+
+  <!-- Knowledge Concept Cards Library -->
+  <script src="concept_cards.js"></script>
+
+  <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+
+  <!-- Top Navbar -->
+  <header class="topbar" id="mainTopbar">
+    <div class="brand-group" id="brandGroup">
+      <div class="logo-badge">∑</div>
+      <div class="brand-title">
+        会思考的高中数学
+        <span class="brand-tag">互动沉浸学习版</span>
+      </div>
+    </div>
+
+    <!-- Floating Concept Bubbles Bar (Revealed when scrolling down, NO prefix text) -->
+    <div class="header-concepts-bar" id="headerConceptsBar"></div>
+
+    <div class="toolbar-actions" id="toolbarActions">
+      <button class="btn-tool" id="openDrawerBtn" title="打开随堂函数画板与几何实验室">
+        随堂画板
+      </button>
+    </div>
+  </header>
+
+  <!-- GeoGebra Scratch Drawer (随堂草稿画板) -->
+  <div class="ggb-drawer-overlay" id="drawerOverlay"></div>
+  <div class="ggb-drawer" id="ggbDrawer">
+    <div class="ggb-drawer-header">
+      <div class="ggb-drawer-title">
+        交互数学实验室 · 随堂画板
+      </div>
+      <div class="ggb-drawer-tabs">
+        <button class="ggb-mode-btn active" data-mode="graphing">2D 函数</button>
+        <button class="ggb-mode-btn" data-mode="3d">3D 曲面</button>
+        <button class="ggb-mode-btn" data-mode="geometry">几何画板</button>
+      </div>
+      <button class="ggb-drawer-close" id="closeDrawerBtn" title="关闭画板">✕</button>
+    </div>
+    <div class="ggb-drawer-body" id="drawerGgbContainer"></div>
+  </div>
+
+  <div class="app-layout" id="appLayout">
+    <!-- Left Chapters Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-header-row">
+          <div class="search-box">
+            <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="searchInput" placeholder="搜索章节与概念... (Ctrl+K)">
+          </div>
+          <button class="sidebar-collapse-btn" id="sidebarCollapseBtn" title="收起目录 (Alt+B)">
+            <span>◀</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="stage-switch">
+        <button class="stage-tab" data-stage="junior">初中数学 (20章)</button>
+        <button class="stage-tab active" data-stage="senior">高中数学 (14章)</button>
+
+      </div>
+
+      <div class="chapter-list" id="chapterList">
+        <!-- Injected via JavaScript -->
+      </div>
+    </aside>
+
+    <!-- Floating Edge Handle to Reopen Sidebar -->
+    <button class="sidebar-floating-handle" id="sidebarFloatingHandle" title="展开目录 (Alt+B)">
+      <span>展开目录</span>
+    </button>
+
+    <!-- Center Article Viewer -->
+    <main class="article-scroll" id="articleScroll">
+      <article class="content-wrapper">
+        <div class="rendered-content" id="articleBody">
+          <!-- Rendered Chapter HTML -->
+        </div>
+      </article>
+    </main>
+
+    <!-- Right Outline Navigation (TOC) -->
+    <aside class="toc-panel" id="tocPanel">
+      <div class="toc-title">本章知识导航</div>
+      <nav class="toc-nav" id="tocNav">
+        <!-- Injected via JavaScript -->
+      </nav>
+    </aside>
+  </div>
+
+  <!-- Floating Concept Popover Card -->
+  <div id="conceptPopoverCard"></div>
+
+  
+
+  <!-- Markmap Fullscreen Modal -->
+  <div id="mindmapModal">
+    <div class="mm-modal-header">
+      <div class="mm-modal-title">
+        <span id="mmModalTitle">本章知识脉络 · 思维导图全景</span>
+      </div>
+      <div class="markmap-tools">
+        <button class="mm-btn" id="modalZoomInBtn">放大 (+)</button>
+        <button class="mm-btn" id="modalZoomOutBtn">缩小 (-)</button>
+        <button class="mm-btn" id="modalFitBtn">居中自适应</button>
+        <button class="mm-btn mm-btn-primary" id="modalCloseBtn">✕ 关闭全屏</button>
+      </div>
+    </div>
+    <div class="mm-modal-body" id="mmModalBody">
+      <svg id="modalMarkmapSvg" class="markmap-svg"></svg>
+    </div>
+  </div>
+  <!-- Application Main Logic -->
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>计算机应用技术（专科）- 自考学业进度与成绩管理</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --font-main: 'Plus Jakarta Sans', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+      --bg-base: #f8fafc;
+      --bg-surface: #ffffff;
+      --border-color: #e2e8f0;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+
+      --orange-target: #ea580c;
+      --orange-bg: #fff7ed;
+      --orange-border: #fed7aa;
+
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --success-border: #bbf7d0;
+
+      --info: #0284c7;
+      --info-bg: #f0f9ff;
+      --info-border: #bae6fd;
+
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+      --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 60px;
+    }
+
+    .app-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 20px;
+    }
+
+    /* 顶部导航头 */
+    header {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px 24px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 800;
+      font-size: 17px;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .title-group h1 {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: -0.01em;
+    }
+
+    .badge-code {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .title-group .meta-tags {
+      display: flex;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .save-indicator {
+      font-size: 12.5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: all 0.3s ease;
+    }
+
+    .save-indicator.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      transition: var(--transition);
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: #f1f5f9;
+      color: var(--text-primary);
+      border-color: #cbd5e1;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      color: #fff;
+    }
+
+    /* 选考达标精炼看板：清晰呈现目前分、目标分、预计分 */
+    .elective-score-board {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 16px 22px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .board-title-side {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .board-tag {
+      background: #4f46e5;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.02em;
+    }
+
+    .board-subtext {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .score-cards-group {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .score-card-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .score-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .score-val {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .score-status-badge {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .score-status-badge.achieved {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .score-status-badge.warning {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid var(--warning-border);
+    }
+
+    /* KPI 卡片组 */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi-title {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .kpi-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 10px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 10px;
+      transition: width 0.5s ease;
+    }
+
+    /* 操作与搜索过滤栏 */
+    .controls-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-box {
+      position: relative;
+      min-width: 220px;
+      flex: 1;
+      max-width: 300px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 7px 12px 7px 32px;
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .search-box input:focus {
+      background: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .session-selector-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: #f8fafc;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    .session-input {
+      width: 65px;
+      padding: 3px 6px;
+      font-weight: 700;
+      color: var(--orange-target);
+      background: #fff;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      text-align: center;
+      outline: none;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: #f1f5f9;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* 表格容器 */
+    .table-container {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13.5px;
+    }
+
+    thead th {
+      background: #f8fafc;
+      color: var(--text-secondary);
+      font-weight: 600;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    /* 区域分割标题行 */
+    .section-header-row th {
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      border-top: 2px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .section-header-required {
+      background: #f8fafc;
+      color: #1e293b;
+    }
+
+    .section-header-elective {
+      background: #f1f5f9;
+      color: #1e1b4b;
+      border-top: 3px solid #6366f1 !important;
+    }
+
+    /* === 核心行颜色规范（黄色待考、灰色未考、白色已通过） === */
+
+    /* 1. 待考备考行：高辨识度醒目金黄设计，配以左侧实体标记条与加深底色 */
+    tbody tr.row-status-upcoming {
+      background: #fef08a !important;
+      border-bottom: 1px solid #fde047 !important;
+    }
+
+    tbody tr.row-status-upcoming td {
+      background: #fef08a !important;
+      color: #1e293b;
+    }
+
+    tbody tr.row-status-upcoming td:first-child {
+      position: relative;
+    }
+
+    tbody tr.row-status-upcoming td:first-child::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: #d97706;
+      border-radius: 2px 0 0 2px;
+    }
+
+    tbody tr.row-status-upcoming:hover,
+    tbody tr.row-status-upcoming:hover td {
+      background: #fde047 !important;
+    }
+
+    tbody tr.row-status-upcoming strong {
+      color: #854d0e;
+    }
+
+    /* 2. 未考行：灰色，不设任何半透明衰减，全高清晰度直接显示 */
+    tbody tr.row-status-unregistered {
+      background: #f3f4f6 !important;
+      border-bottom: 1px solid #e5e7eb !important;
+      color: #475569;
+    }
+
+    tbody tr.row-status-unregistered:hover {
+      background: #e5e7eb !important;
+    }
+
+    /* 3. 已通过行：白底正常色 */
+    tbody tr.row-status-passed {
+      background: #ffffff !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+    }
+
+    tbody tr.row-status-passed:hover {
+      background: #f8fafc !important;
+    }
+
+    tbody td {
+      padding: 11px 14px;
+      vertical-align: middle;
+      color: var(--text-secondary);
+    }
+
+    .badge-code-pure {
+      font-family: monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* 状态药丸标签样式 */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-pill.passed {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .status-pill.exempt {
+      background: var(--info-bg);
+      color: var(--info);
+      border: 1px solid var(--info-border);
+    }
+
+    .status-pill.upcoming {
+      background: #fef08a;
+      color: #854d0e;
+      border: 1px solid #facc15;
+    }
+
+    .status-pill.unregistered {
+      background: #e2e8f0;
+      color: #64748b;
+      border: 1px solid #cbd5e1;
+    }
+
+    /* 动态一键设为备考/取消备考按钮 */
+    .btn-target-toggle {
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      user-select: none;
+    }
+
+    .btn-target-toggle.is-target {
+      background: #d97706;
+      color: #ffffff;
+      border-color: #b45309;
+      box-shadow: 0 1px 2px rgba(217, 119, 6, 0.25);
+    }
+
+    .btn-target-toggle.is-target:hover {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #b91c1c;
+      box-shadow: 0 1px 2px rgba(220, 38, 38, 0.25);
+    }
+
+    .btn-target-toggle.not-target {
+      background: #ffffff;
+      color: var(--text-secondary);
+      border-color: var(--border-color);
+    }
+
+    .btn-target-toggle.not-target:hover {
+      background: #fef08a;
+      color: #854d0e;
+      border-color: #facc15;
+    }
+
+    .toggle-elective-btn {
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      user-select: none;
+    }
+
+    .toggle-elective-btn.selected {
+      background: #e0e7ff;
+      color: #4338ca;
+      border-color: #c7d2fe;
+    }
+
+    .toggle-elective-btn.selected:hover {
+      background: #c7d2fe;
+    }
+
+    .toggle-elective-btn.unselected {
+      background: #e2e8f0;
+      color: #64748b;
+      border-color: #cbd5e1;
+    }
+
+    .toggle-elective-btn.unselected:hover {
+      background: #cbd5e1;
+      color: var(--text-primary);
+    }
+
+    .editable-cell {
+      cursor: pointer;
+      position: relative;
+      padding: 3px 6px;
+      border-radius: 4px;
+      transition: var(--transition);
+      display: inline-block;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .editable-cell:hover {
+      background: #e2e8f0;
+      color: var(--primary);
+    }
+
+    .editable-cell::after {
+      content: "✎";
+      font-size: 10px;
+      margin-left: 3px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .editable-cell:hover::after {
+      opacity: 0.7;
+    }
+
+    /* 编辑弹窗 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.4);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      padding: 24px;
+      transform: translateY(10px);
+      transition: transform 0.2s ease;
+    }
+
+    .modal-overlay.active .modal-card {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+      background: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    @media print {
+      body {
+        background: #fff !important;
+        padding: 0;
+      }
+
+      .header-actions,
+      .controls-bar,
+      .save-indicator,
+      button,
+      .editable-cell::after {
+        display: none !important;
+      }
+
+      header,
+      .elective-score-board,
+      .table-container,
+      .kpi-card {
+        box-shadow: none !important;
+        border: 1px solid #ddd !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header>
+      <div class="brand-section">
+        <div class="logo-badge">自考</div>
+        <div class="title-group">
+          <h1>
+            <span>计算机应用技术（专科）</span>
+            <span class="badge-code">代码 01A0307</span>
+          </h1>
+          <div class="meta-tags">
+            <span>📅 申报期：2026-1</span>
+            <span>⚡ 执行期：20241015</span>
+            <span>🎯 计划组：002</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div id="saveIndicator" class="save-indicator">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          已保存至本地
+        </div>
+        <button class="btn" onclick="openBackupModal()" title="备份或导入">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          备份/导入
+        </button>
+        <button class="btn" onclick="resetToDefaultData()" title="恢复最初数据">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          重置数据
+        </button>
+        <button class="btn btn-primary" onclick="window.print()" title="打印页面">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          打印/导出
+        </button>
+      </div>
+    </header>
+
+    <!-- 选考达标精炼看板：清晰呈现目前分、目标分、预计分 -->
+    <div class="elective-score-board">
+      <div class="board-title-side">
+        <span class="board-tag">选考模块要求</span>
+        <div class="board-subtext">7 门选 5 门 · 已选入 <strong id="evalSelectedCount"
+            style="color:var(--text-primary);">0</strong> / 5 门</div>
+      </div>
+
+      <div class="score-cards-group">
+        <div class="score-card-item">
+          <div class="score-label">目前分（已获学分）</div>
+          <div class="score-val" id="evalPassedCredits" style="color: var(--success);">0 分</div>
+        </div>
+
+        <div class="score-card-item">
+          <div class="score-label">目标分（最低要求）</div>
+          <div class="score-val" style="color: var(--text-primary);">20 分</div>
+        </div>
+
+        <div class="score-card-item">
+          <div class="score-label">预计分</div>
+          <div class="score-val" id="evalProjectedCredits" style="color: var(--primary);">0 分</div>
+        </div>
+
+        <div id="evalStatusBadge" class="score-status-badge warning">
+          <span>测算中...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI 卡片组 -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-title">🏆 课程通过总计</div>
+        <div class="kpi-value-row">
+          <span class="kpi-val" id="statPassedCount">0</span>
+          <span class="kpi-sub">/ <span id="statTotalCount">0</span> 门课程</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="statPassRateBar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-title">🎖️ 累计已考取学分 (必考+选考)</div>
+        <div class="kpi-value-row">
+          <span class="kpi-val" id="statCompletedCredits" style="color: var(--primary);">0</span>
+          <span class="kpi-sub">学分已安全落地</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="statCreditsBar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="kpi-card" style="border-left: 4px solid var(--warning);">
+        <div class="kpi-title">⚡ 待考备考（黄色行）</div>
+        <div class="kpi-value-row">
+          <span class="kpi-val" id="statUpcomingCount" style="color: var(--warning);">0</span>
+          <span class="kpi-sub">门备考中 (<span id="statUpcomingCredits">0</span> 学分)</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" style="width: 100%; background: #facc15;"></div>
+        </div>
+      </div>
+
+      <div class="kpi-card" style="border-left: 4px solid #94a3b8;">
+        <div class="kpi-title">⏳ 未考课程（灰色行）</div>
+        <div class="kpi-value-row">
+          <span class="kpi-val" id="statUnregisteredCount" style="color: #64748b;">0</span>
+          <span class="kpi-sub">门暂未排期</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" style="width: 100%; background: #cbd5e1;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 搜索与筛选过滤栏 -->
+    <div class="controls-bar">
+      <div class="search-box">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="searchInput" placeholder="搜索课程名称或代码..." oninput="renderApp()">
+      </div>
+
+      <div class="session-selector-wrap" title="点击可修改当前备考考期">
+        <span>当前备考考期:</span>
+        <input type="text" id="currentSessionInput" class="session-input" value="2610"
+          onchange="handleSessionChange(this.value)">
+      </div>
+
+      <div class="filter-tabs">
+        <button class="tab-btn active" data-filter="all" onclick="setFilter('all', this)">全部 (<span
+            id="countAll">0</span>)</button>
+        <button class="tab-btn" data-filter="upcoming" onclick="setFilter('upcoming', this)">⚡ 待考备考 (<span
+            id="countUpcoming">0</span>)</button>
+        <button class="tab-btn" data-filter="unregistered" onclick="setFilter('unregistered', this)">⏳ 未考 (<span
+            id="countUnregistered">0</span>)</button>
+        <button class="tab-btn" data-filter="passed" onclick="setFilter('passed', this)">✅ 已通过 (<span
+            id="countPassed">0</span>)</button>
+        <button class="tab-btn" data-filter="required" onclick="setFilter('required', this)">必考区</button>
+        <button class="tab-btn" data-filter="elective" onclick="setFilter('elective', this)">选考区</button>
+      </div>
+    </div>
+
+    <!-- 课程总表：支持任意课程动态设为备考并持久化 -->
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 55px; text-align: center;">序号</th>
+            <th style="width: 95px;">课程代码</th>
+            <th>课程名称</th>
+            <th style="width: 65px; text-align: center;">学分</th>
+            <th style="width: 95px; text-align: center;">考试期</th>
+            <th style="width: 85px; text-align: center;">成绩</th>
+            <th style="width: 145px; text-align: center;">状态 / 备考设定</th>
+            <th style="width: 160px;">选考方案与备注</th>
+            <th style="width: 75px; text-align: center;">操作</th>
+          </tr>
+        </thead>
+        <tbody id="courseTableBody">
+          <!-- JS 动态渲染 -->
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- 编辑弹窗 -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalCourseTitle">编辑课程成绩</h3>
+        <button class="btn" style="padding: 2px 7px;" onclick="closeModal()">✕</button>
+      </div>
+      <form id="editCourseForm" onsubmit="handleFormSubmit(event)">
+        <input type="hidden" id="editCourseIndex">
+
+        <div class="form-group">
+          <label class="form-label">课程代码与名称</label>
+          <input type="text" id="modalInputName" class="form-input" disabled style="background:#f1f5f9;">
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label">考试期 (如 2610, 2510)</label>
+            <input type="text" id="modalInputPeriod" class="form-input" placeholder="例如: 2610">
+          </div>
+          <div class="form-group">
+            <label class="form-label">成绩 (数字 或 及格/良/免考)</label>
+            <input type="text" id="modalInputScore" class="form-input" placeholder="例如: 85, 免考">
+          </div>
+        </div>
+
+        <div class="form-group" id="modalGroupElectiveSelect">
+          <label class="form-label">选考状态 (仅选考课程生效)</label>
+          <select id="modalInputSelected" class="form-select">
+            <option value="true">✅ 纳入我的选考方案</option>
+            <option value="false">❌ 不选此门课程</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">备忘 / 备注说明</label>
+          <input type="text" id="modalInputMemo" class="form-input" placeholder="备考计划或复习重点">
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn" onclick="closeModal()">取消</button>
+          <button type="submit" class="btn btn-primary">保存修改</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 备份与恢复弹窗 -->
+  <div class="modal-overlay" id="backupModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">数据备份与导入</h3>
+        <button class="btn" style="padding: 2px 7px;" onclick="closeBackupModal()">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">JSON 数据串 (本地实时存档)</label>
+        <textarea id="jsonBackupText" class="form-input"
+          style="height: 160px; font-family: monospace; font-size: 12px; resize: vertical;"></textarea>
+      </div>
+      <div style="display: flex; gap: 8px; justify-content: space-between; flex-wrap: wrap;">
+        <button type="button" class="btn" onclick="copyJsonData()">复制到剪贴板</button>
+        <button type="button" class="btn" onclick="downloadJsonFile()">下载 .json 文件</button>
+        <button type="button" class="btn btn-primary" onclick="importJsonData()">覆盖导入数据</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 初始原始标准数据集（未考默认全选入，支持动态调整）
+    const DEFAULT_COURSES = [
+      // === 必考区 ===
+      { order: 1, code: "15040", name: "习近平新时代中国特色社会主义思想概论", group: "必考", period: "2504", score: "66", credits: 3, isSelected: true, memo: "" },
+      { order: 2, code: "15041", name: "毛泽东思想和中国特色社会主义理论体系概论", group: "必考", period: "", score: "69", credits: 3, isSelected: true, memo: "" },
+      { order: 3, code: "15042", name: "思想道德与法治", group: "必考", period: "", score: "65", credits: 3, isSelected: true, memo: "" },
+      { order: 4, code: "13124", name: "英语（专）", group: "必考", period: "2505", score: "PETS", credits: 7, isSelected: true, memo: "免考" },
+      { order: 5, code: "00022", name: "高等数学（工专）", group: "必考", period: "2610", score: "", credits: 7, isSelected: true, memo: "" },
+      { order: 6, code: "13807", name: "计算机基础与应用技术", group: "必考", period: "", score: "NCRE", credits: 3, isSelected: true, memo: "" },
+      { order: 6, code: "13808", name: "计算机基础与应用技术（实践）", group: "必考", period: "", score: "NCRE", credits: 2, isSelected: true, memo: "" },
+      { order: 7, code: "02318", name: "计算机组成原理", group: "必考", period: "2510", score: "78", credits: 4, isSelected: true, memo: "" },
+      { order: 8, code: "13793", name: "计算机程序设计基础", group: "必考", period: "", score: "免考", credits: 3, isSelected: true, memo: "" },
+      { order: 8, code: "13794", name: "计算机程序设计基础（实践）", group: "必考", period: "", score: "免考", credits: 2, isSelected: true, memo: "" },
+      { order: 9, code: "13181", name: "数据结构", group: "必考", period: "", score: "63", credits: 3, isSelected: true, memo: "" },
+      { order: 9, code: "13182", name: "数据结构（实践）", group: "必考", period: "2404", score: "良", credits: 1, isSelected: true, memo: "" },
+      { order: 10, code: "02323", name: "操作系统概论", group: "必考", period: "2610", score: "", credits: 4, isSelected: true, memo: "" },
+      { order: 11, code: "13170", name: "数据库及其应用", group: "必考", period: "", score: "69", credits: 4, isSelected: true, memo: "" },
+      { order: 11, code: "13171", name: "数据库及其应用（实践）", group: "必考", period: "", score: "及格", credits: 1, isSelected: true, memo: "" },
+      { order: 12, code: "02141", name: "计算机网络技术", group: "必考", period: "2510", score: "60", credits: 4, isSelected: true, memo: "" },
+
+      // === 选考区 (7门选5门，选考学分≥20分，未考默认全选中，不半透明) ===
+      { order: 13, code: "04729", name: "大学语文", group: "选考", period: "", score: "", credits: 4, isSelected: true, memo: "" },
+      { order: 14, code: "04958", name: "软件测试技术（实践）", group: "选考", period: "2504", score: "良", credits: 2, isSelected: true, memo: "" },
+      { order: 14, code: "07028", name: "软件测试技术", group: "选考", period: "", score: "", credits: 4, isSelected: true, memo: "" },
+      { order: 15, code: "14870", name: "Web前端设计基础（实践）", group: "选考", period: "2404", score: "良", credits: 4, isSelected: true, memo: "" },
+      { order: 16, code: "00896", name: "电子商务概论", group: "选考", period: "2510", score: "67", credits: 4, isSelected: true, memo: "" },
+      { order: 16, code: "00897", name: "电子商务概论（实践）", group: "选考", period: "2610", score: "", credits: 2, isSelected: true, memo: "" },
+      { order: 17, code: "14481", name: "信息安全基础", group: "选考", period: "2610", score: "", credits: 4, isSelected: true, memo: "" },
+      { order: 18, code: "14489", name: "信息系统设计与开发", group: "选考", period: "", score: "", credits: 4, isSelected: true, memo: "" },
+      { order: 19, code: "14880", name: "PHP网站建设（实践）", group: "选考", period: "2404", score: "及格", credits: 5, isSelected: true, memo: "" }
+    ];
+
+    const STORAGE_KEY = 'zikao_progress_clean_white_v6';
+    const SESSION_KEY = 'zikao_current_target_session';
+
+    let courses = [];
+    let currentFilter = 'all';
+    let currentTargetSession = '2610';
+
+    // 清洗课程名称：去除任何形式的考期标注（如 "(2610考期)", "（2610考期）", "2610考期", "【2610考期】" 等）
+    function cleanCourseName(name) {
+      if (!name) return '';
+      return name
+        .replace(/[\(（\[【]?\s*\d{2,4}\s*考期\s*[\)）\]】]?/g, '')
+        .replace(/[\(（\[【]?\s*考期\s*[\)）\]】]?/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    // 清洗备注文本：去除考期与冗余括号
+    function cleanMemoText(memo) {
+      if (!memo) return '';
+      return memo
+        .replace(/[\(（\[【]?\s*\d{2,4}\s*考期\s*[\)）\]】]?/g, '')
+        .replace(/[()]/g, '')
+        .trim();
+    }
+
+    function init() {
+      currentTargetSession = localStorage.getItem(SESSION_KEY) || '2610';
+      document.getElementById('currentSessionInput').value = currentTargetSession;
+      loadSavedData();
+      renderApp();
+    }
+
+    function handleSessionChange(val) {
+      currentTargetSession = (val || '2610').trim();
+      localStorage.setItem(SESSION_KEY, currentTargetSession);
+      renderApp();
+    }
+
+    function loadSavedData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          courses = JSON.parse(raw);
+          let modified = false;
+          courses.forEach(c => {
+            if (c.code) c.code = c.code.replace(/[()]/g, '');
+            if (c.name) {
+              const cleaned = cleanCourseName(c.name);
+              if (cleaned !== c.name) {
+                c.name = cleaned;
+                modified = true;
+              }
+            }
+            if (c.memo) {
+              const cleanedMemo = cleanMemoText(c.memo);
+              if (cleanedMemo !== c.memo) {
+                c.memo = cleanedMemo;
+                modified = true;
+              }
+            }
+            // 未考默认选中
+            if (c.isSelected === undefined) {
+              c.isSelected = true;
+              modified = true;
+            }
+          });
+          if (modified) {
+            saveData();
+          }
+        } catch (e) {
+          courses = JSON.parse(JSON.stringify(DEFAULT_COURSES));
+        }
+      } else {
+        courses = JSON.parse(JSON.stringify(DEFAULT_COURSES));
+        saveData();
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(courses));
+      showSaveIndicator();
+    }
+
+    function showSaveIndicator() {
+      const ind = document.getElementById('saveIndicator');
+      ind.classList.add('active');
+      clearTimeout(window.saveTimer);
+      window.saveTimer = setTimeout(() => {
+        ind.classList.remove('active');
+      }, 1800);
+    }
+
+    // 状态判定
+    function getStatus(c) {
+      const scoreStr = (c.score || '').trim();
+      if (scoreStr === '免考') return 'exempt';
+      if (['及格', '良', '优', '合格'].includes(scoreStr)) return 'passed';
+      const scoreNum = parseFloat(scoreStr);
+      if (!isNaN(scoreNum) && scoreNum >= 60) return 'passed';
+      if (c.period && c.period.trim() !== '') return 'upcoming'; // 待考 (已排期)
+      return 'unregistered'; // 未考 (无考期)
+    }
+
+    function isCoursePassed(c) {
+      const s = getStatus(c);
+      return s === 'passed' || s === 'exempt';
+    }
+
+    function isCourseUpcoming(c) {
+      return getStatus(c) === 'upcoming';
+    }
+
+    function isCourseUnregistered(c) {
+      return getStatus(c) === 'unregistered';
+    }
+
+    // 动态一键设为备考科目 / 取消备考
+    function toggleExamTarget(index) {
+      const c = courses[index];
+      if (!c) return;
+
+      if (isCourseUpcoming(c)) {
+        // 已有考期 -> 取消备考
+        c.period = '';
+      } else {
+        // 设为当前考期备考
+        c.period = currentTargetSession;
+      }
+
+      saveData();
+      renderApp();
+    }
+
+    // 切换选考是否纳入方案
+    function toggleElectiveSelection(index) {
+      if (courses[index]) {
+        courses[index].isSelected = !courses[index].isSelected;
+        saveData();
+        renderApp();
+      }
+    }
+
+    function renderApp() {
+      updateAssessments();
+      renderTable();
+    }
+
+    // 测算与统计
+    function updateAssessments() {
+      let passedCount = 0;
+      let completedCredits = 0;
+      let upcomingCount = 0;
+      let upcomingCredits = 0;
+      let unregisteredCount = 0;
+
+      // 选考统计
+      let electiveSelectedCount = 0;
+      let electivePassedCredits = 0;
+      let electiveProjectedCredits = 0;
+
+      courses.forEach(c => {
+        const status = getStatus(c);
+        const cr = Number(c.credits || 0);
+
+        if (status === 'passed' || status === 'exempt') {
+          passedCount++;
+          completedCredits += cr;
+        } else if (status === 'upcoming') {
+          upcomingCount++;
+          upcomingCredits += cr;
+        } else {
+          unregisteredCount++;
+        }
+
+        // 选考模块
+        if (c.group === '选考' && c.isSelected) {
+          electiveSelectedCount++;
+          electiveProjectedCredits += cr;
+          if (status === 'passed' || status === 'exempt') {
+            electivePassedCredits += cr;
+          }
+        }
+      });
+
+      // 选考看板更新
+      document.getElementById('evalSelectedCount').textContent = electiveSelectedCount;
+      document.getElementById('evalPassedCredits').textContent = electivePassedCredits + ' 分';
+      document.getElementById('evalProjectedCredits').textContent = electiveProjectedCredits + ' 分';
+
+      const evalBadge = document.getElementById('evalStatusBadge');
+      if (electivePassedCredits >= 20 && electiveSelectedCount >= 5) {
+        evalBadge.className = 'score-status-badge achieved';
+        evalBadge.innerHTML = '🎉 目前分已达标 (≥20分)';
+      } else if (electiveProjectedCredits >= 20 && electiveSelectedCount >= 5) {
+        evalBadge.className = 'score-status-badge achieved';
+        evalBadge.innerHTML = '✅ 预计分达标 (考后可达 ' + electiveProjectedCredits + ' 分)';
+      } else {
+        evalBadge.className = 'score-status-badge warning';
+        const needCourses = Math.max(0, 5 - electiveSelectedCount);
+        const needCredits = Math.max(0, 20 - electiveProjectedCredits);
+        evalBadge.innerHTML = `⚠️ 预计分未达标 (差 ${needCourses} 门 / 差 ${needCredits} 分)`;
+      }
+
+      // KPI 卡片
+      const totalCount = courses.length;
+      document.getElementById('statPassedCount').textContent = passedCount;
+      document.getElementById('statTotalCount').textContent = totalCount;
+      document.getElementById('statCompletedCredits').textContent = completedCredits;
+      document.getElementById('statUpcomingCount').textContent = upcomingCount;
+      document.getElementById('statUpcomingCredits').textContent = upcomingCredits;
+      document.getElementById('statUnregisteredCount').textContent = unregisteredCount;
+
+      const passRate = totalCount ? Math.round((passedCount / totalCount) * 100) : 0;
+      document.getElementById('statPassRateBar').style.width = passRate + '%';
+
+      const targetEstimate = 70;
+      const creditRate = Math.min(100, Math.round((completedCredits / targetEstimate) * 100));
+      document.getElementById('statCreditsBar').style.width = creditRate + '%';
+
+      // 标签徽标数字
+      document.getElementById('countAll').textContent = totalCount;
+      document.getElementById('countUpcoming').textContent = upcomingCount;
+      document.getElementById('countUnregistered').textContent = unregisteredCount;
+      document.getElementById('countPassed').textContent = passedCount;
+    }
+
+    // 渲染表格
+    function renderTable() {
+      const searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      const filtered = courses.filter((c) => {
+        const cName = cleanCourseName(c.name || '');
+        if (searchTerm) {
+          const matchCode = (c.code || '').toLowerCase().includes(searchTerm);
+          const matchName = cName.toLowerCase().includes(searchTerm);
+          if (!matchCode && !matchName) return false;
+        }
+
+        if (currentFilter === 'upcoming') return isCourseUpcoming(c);
+        if (currentFilter === 'unregistered') return isCourseUnregistered(c);
+        if (currentFilter === 'passed') return isCoursePassed(c);
+        if (currentFilter === 'required') return c.group === '必考';
+        if (currentFilter === 'elective') return c.group === '选考';
+        return true;
+      });
+
+      const tbody = document.getElementById('courseTableBody');
+
+      const hasRequired = filtered.some(c => c.group === '必考');
+      const hasElective = filtered.some(c => c.group === '选考');
+      const showSectionHeaders = (hasRequired && hasElective) || currentFilter === 'all';
+
+      let html = '';
+      let renderedRequiredHeader = false;
+      let renderedElectiveHeader = false;
+
+      filtered.forEach((c) => {
+        const originalIndex = courses.indexOf(c);
+        const status = getStatus(c);
+        const isElective = c.group === '选考';
+        const isSelected = c.isSelected !== false;
+
+        // 插入必考区标题行
+        if (showSectionHeaders && !isElective && !renderedRequiredHeader) {
+          html += `
+            <tr class="section-header-row">
+              <th colspan="9" class="section-header-required">
+                📌 核心必考课程（共 16 门 · 需全部通过）
+              </th>
+            </tr>
+          `;
+          renderedRequiredHeader = true;
+        }
+
+        // 插入选考区标题行
+        if (showSectionHeaders && isElective && !renderedElectiveHeader) {
+          html += `
+            <tr class="section-header-row">
+              <th colspan="9" class="section-header-elective">
+                🎯 选考课程模块（7 门中选 5 门 · 目标学分 ≥ 20 分）
+              </th>
+            </tr>
+          `;
+          renderedElectiveHeader = true;
+        }
+
+        let statusClass = '';
+        let targetToggleHtml = '';
+
+        if (status === 'passed') {
+          statusClass = 'row-status-passed';
+          targetToggleHtml = `<span class="status-pill passed">✅ 已及格</span>`;
+        } else if (status === 'exempt') {
+          statusClass = 'row-status-passed';
+          targetToggleHtml = `<span class="status-pill exempt">🎖️ 免考</span>`;
+        } else if (status === 'upcoming') {
+          statusClass = 'row-status-upcoming'; // 黄色行
+          targetToggleHtml = `
+            <button type="button" class="btn-target-toggle is-target" onclick="toggleExamTarget(${originalIndex})" title="点击取消备考">
+              ⚡ ${c.period}待考 ✕
+            </button>
+          `;
+        } else {
+          statusClass = 'row-status-unregistered'; // 灰色行
+          targetToggleHtml = `
+            <button type="button" class="btn-target-toggle not-target" onclick="toggleExamTarget(${originalIndex})" title="点击设为 ${currentTargetSession} 备考">
+              + 设为备考
+            </button>
+          `;
+        }
+
+        // 选考与备注列内容
+        let memoColumnHtml = '';
+        const cleanMemo = cleanMemoText(c.memo);
+
+        if (isElective) {
+          memoColumnHtml = `
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button type="button" class="toggle-elective-btn ${isSelected ? 'selected' : 'unselected'}" onclick="toggleElectiveSelection(${originalIndex})" title="点击切换是否选入">
+                ${isSelected ? '✓ 已选入' : '+ 未选用'}
+              </button>
+              ${cleanMemo ? `<span style="font-size:12px; color:var(--text-secondary);">${cleanMemo}</span>` : ''}
+            </div>
+          `;
+        } else {
+          memoColumnHtml = `<span style="font-size: 12.5px; color: var(--text-muted);">${cleanMemo || '必考科目'}</span>`;
+        }
+
+        const rowClass = `${isElective ? 'row-elective' : 'row-required'} ${statusClass}`;
+
+        html += `
+          <tr class="${rowClass}">
+            <td style="text-align: center; color: var(--text-muted); font-weight: 600;">${c.order}</td>
+            <td>
+              <span class="badge-code-pure">${c.code}</span>
+            </td>
+            <td>
+              <span style="font-weight: 600; color: var(--text-primary);">${cleanCourseName(c.name)}</span>
+            </td>
+            <td style="text-align: center; font-weight: 700; color: var(--text-primary);">${c.credits}</td>
+            <td style="text-align: center;">
+              <span class="editable-cell" onclick="openEditModal(${originalIndex})" title="点击修改考期">
+                ${c.period ? `<strong>${c.period}</strong>` : '<span style="color:#94a3b8">-</span>'}
+              </span>
+            </td>
+            <td style="text-align: center;">
+              <span class="editable-cell" onclick="openEditModal(${originalIndex})" title="点击修改成绩">
+                ${c.score ? `<strong style="color:var(--success); font-size: 14px;">${c.score}</strong>` : '<span style="color:#94a3b8">-</span>'}
+              </span>
+            </td>
+            <td style="text-align: center;">
+              ${targetToggleHtml}
+            </td>
+            <td>${memoColumnHtml}</td>
+            <td style="text-align: center;">
+              <button class="btn" style="padding: 3px 8px; font-size: 12px;" onclick="openEditModal(${originalIndex})">
+                编辑
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTable();
+    }
+
+    // 编辑弹窗
+    function openEditModal(index) {
+      const c = courses[index];
+      if (!c) return;
+
+      const cleanName = cleanCourseName(c.name);
+      document.getElementById('editCourseIndex').value = index;
+      document.getElementById('modalCourseTitle').textContent = `编辑 ${c.code} ${cleanName}`;
+      document.getElementById('modalInputName').value = `${c.code} ${cleanName} · ${c.credits}学分 (${c.group})`;
+      document.getElementById('modalInputPeriod').value = c.period || '';
+      document.getElementById('modalInputScore').value = c.score || '';
+
+      const electiveGroup = document.getElementById('modalGroupElectiveSelect');
+      if (c.group === '选考') {
+        electiveGroup.style.display = 'block';
+        document.getElementById('modalInputSelected').value = (c.isSelected !== false) ? 'true' : 'false';
+      } else {
+        electiveGroup.style.display = 'none';
+      }
+
+      const cleanMemo = cleanMemoText(c.memo);
+      document.getElementById('modalInputMemo').value = cleanMemo;
+      document.getElementById('editModal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('editModal').classList.remove('active');
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const index = parseInt(document.getElementById('editCourseIndex').value, 10);
+      if (isNaN(index) || !courses[index]) return;
+
+      courses[index].period = document.getElementById('modalInputPeriod').value.trim();
+      courses[index].score = document.getElementById('modalInputScore').value.trim();
+      if (courses[index].group === '选考') {
+        courses[index].isSelected = document.getElementById('modalInputSelected').value === 'true';
+      }
+      courses[index].memo = cleanMemoText(document.getElementById('modalInputMemo').value.trim());
+
+      saveData();
+      renderApp();
+      closeModal();
+    }
+
+    // 重置与备份
+    function resetToDefaultData() {
+      if (confirm('确定要恢复为初始状态吗？此操作将重新设定考期及原始成绩。')) {
+        courses = JSON.parse(JSON.stringify(DEFAULT_COURSES));
+        saveData();
+        renderApp();
+      }
+    }
+
+    function openBackupModal() {
+      document.getElementById('jsonBackupText').value = JSON.stringify(courses, null, 2);
+      document.getElementById('backupModal').classList.add('active');
+    }
+
+    function closeBackupModal() {
+      document.getElementById('backupModal').classList.remove('active');
+    }
+
+    function copyJsonData() {
+      const text = document.getElementById('jsonBackupText').value;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('已成功复制 JSON 存档到剪贴板！');
+      }).catch(() => {
+        alert('请手动全选复制。');
+      });
+    }
+
+    function downloadJsonFile() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(courses, null, 2));
+      const dlAnchor = document.createElement('a');
+      dlAnchor.setAttribute("href", dataStr);
+      dlAnchor.setAttribute("download", `自考学业进度_${new Date().toISOString().slice(0, 10)}.json`);
+      dlAnchor.click();
+    }
+
+    function importJsonData() {
+      try {
+        const text = document.getElementById('jsonBackupText').value;
+        const parsed = JSON.parse(text);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          parsed.forEach(c => {
+            if (c.code) c.code = c.code.replace(/[()]/g, '');
+            if (c.name) c.name = cleanCourseName(c.name);
+            if (c.memo) c.memo = cleanMemoText(c.memo);
+          });
+          courses = parsed;
+          saveData();
+          renderApp();
+          closeBackupModal();
+          alert('数据导入成功！');
+        } else {
+          alert('数据格式不正确，必须为课程数组。');
+        }
+      } catch (err) {
+        alert('JSON 解析失败，请检查格式是否有误！');
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal();
+        closeBackupModal();
+      }
+    });
+
+    window.onload = init;
+  </script>
+</body>
+
+</html>
